@@ -113,8 +113,8 @@ ERROR/CRITICAL lines and 6 traceback lines.
 |---|---|---|---|
 | 1 | Hub up 72 h, no restarts, no CRITICAL or tracebacks | **FAIL as written; no hub fault** | RestartCount 0, no CRITICAL or watchdog. StartedAt changed only at the two host reboots, both clean `stopped by signal`. The 6 traceback lines are the handled forced-disconnect warnings above. |
 | 2 | No stuck state | PASS, qualified | 0 stuck `processing` and no `still busy`. Wake audit *(log method)*: the log has one wake (2 candidate segments, one utterance on voice-pe-03), and it ended in exactly one accept, with processing ending 30.2 s later at the reply timeout. The 30 s sampling cannot prove the 25 s `listening` bound in general. For the one wake, the audio lengths bound it at about 10 s. |
-| 3 | ≥ 99.5 % connected, re-arm ≤ 60 s, ≤ 3 reconnects / satellite / 24 h | **FAIL** | Connected 99.94 % and 99.92 % (`soak_summary.py`). Every trip re-armed within 18.8 s *(log method)*. Reconnects were 16.6 and 8.7 per 24 h. Without F1 they are 1.13 and 1.51 per 24 h (worked below), within or at about Maciej's tolerance of about 1.5 per day per Wi-Fi device (29 Nov, via the manager), so the excess comes from F1. |
-| 4 | 0 liveness trips on voice-pe-03 in quiet hours; recovery ≤ 60 s | **FAIL as written** | Two night trips on voice-pe-03 (24 Nov 05:30 and 25 Nov 03:17). Each came at the same second as a voice-pe-02 trip, so a shared cause (F2) is likely, not a quiet-room trip. The F1 loops were in daytime. Recovery ≤ 18.8 s *(log method)*. |
+| 3 | ≥ 99.5 % connected, re-arm ≤ 60 s, ≤ 3 reconnects / satellite / 24 h | **FAIL** | Connected 99.94 % and 99.92 % (`soak_summary.py`). Every trip re-armed within 18.83 s *(log method)*. Reconnects were 16.6 and 8.7 per 24 h. Without F1 they are 1.13 and 1.51 per 24 h (worked below), within or at about Maciej's tolerance of about 1.5 per day per Wi-Fi device (29 Nov, via the manager), so the excess comes from F1. |
+| 4 | 0 liveness trips on voice-pe-03 in quiet hours; recovery ≤ 60 s | **FAIL as written** | Two night trips on voice-pe-03 (24 Nov 05:30 and 25 Nov 03:17). Each came at the same second as a voice-pe-02 trip, so a shared cause (F2) seems more likely than a quiet-room trip, though the log cannot rule one out. The F1 loops were in daytime. Recovery ≤ 18.83 s *(log method)*. |
 | 5 | False accepts on voice-pe-02 with the TV on ≤ 1 / 24 h | **N/A** | No TV notes, so TV-hours are unknown. voice-pe-02 had 0 accepts in the whole window. |
 | 6 | Real wakes ≥ 90 %, latency median ≤ 1.0 s, max ≤ 2.0 s | **N/A** | No real-wake notes. The one (unverified) accept had a latency of 0.12 s. |
 | 7 | Hub RAM growth ≤ 10 % and not monotonic; hub + Piper VRAM 4471 ± 100 MiB | PASS for the sampled time, qualified | RAM: see the table below. VRAM: hub + Piper 4450–4546 MiB across all 481 samples. |
@@ -186,7 +186,7 @@ for i, (t, sat, k) in enumerate(ev):
 ```
 
 Over all 69 trips (67 liveness, plus the 2 that ended in a connect failure), the time
-from the trip to `listening` was 1.37–18.83 s, median 1.64 s. The two longest, 18.8 s
+from the trip to `listening` was 1.37–18.83 s, median 1.64 s. The two longest, 18.83 s
 each, were the 25 Nov 03:17 event, when the first connect timed out. The 0.12 s accept
 latency is from `soak_summary.py`.
 
@@ -230,7 +230,7 @@ latency is from `soak_summary.py`.
 - **F2: simultaneous trips on both satellites.** On 24 Nov at 05:30:28 both streams
   stopped at the same moment and voice-pe-02 needed a forced disconnect. On 25 Nov at
   03:17:23 both stopped, then both connects timed out at 03:17:39. Both recovered within
-  18.8 s. A common cause such as Wi-Fi or the network is likely; we cannot read more from
+  18.83 s. A common cause such as Wi-Fi or the network is likely; we cannot read more from
   the hub.
 - **F3: `soak_summary.py` nits (carry-forward, no tool change in this PR).**
   - It treats the Piper logger's `[pl_PL-bass-high]` suffix as a satellite, so an empty

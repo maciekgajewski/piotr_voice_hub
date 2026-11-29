@@ -50,7 +50,7 @@
   the two host reboots).
 - Result: FAIL as written (criteria 3 and 4). Criteria 2, 7 and 8 PASS; 1 is not met as
   written but there was no hub fault; 5 and 6 are N/A (no TV or real-wake notes reached
-  the developer). Main finding F1: liveness loops (15 s trip, then a 1 s retry, because a successful arm resets the backoff) on voice-pe-03
+  the developer). Main finding F1: liveness loops (15 s trip, 1 s re-arm) on voice-pe-03
   and voice-pe-02 on 25 Nov. Details in `soak-2026-11-25-results.md`; carry-forward added
   to the README.
 
@@ -68,7 +68,7 @@
   - Criterion 3: the excluded connects are shown by category; without F1 the rates are
     3 and 4 reconnects over 63.46 h, 1.13 and 1.51 per 24 h. The review's 0.76 and 1.13
     subtract the first boot connect twice.
-  - The recovery claims (≤ 18.8 s) now cite a reproducible `hub.log` method.
+  - The recovery claims (≤ 18.83 s) now cite a reproducible `hub.log` method.
   - Criteria 2 and 7 are qualified: a wake audit, and RAM per container instance with the
     gaps.
   - The `timeout 73h` end claim is replaced by the journal evidence: both resumed panes
@@ -80,3 +80,6 @@
   (voice-pe-03, at about the tolerance) per 24 h. Criterion 3 still fails as measured, and
   the excess comes from F1, so F1 is the priority follow-up, not Wi-Fi tuning. F1 is not
   started here.
+- Wording correction to the 25 Nov entry's "15 s trip, 1 s re-arm": it is a 15 s trip,
+  then a 1 s retry, because each successful arm resets the backoff to 1 s
+  (`SatelliteSession.run()`, `hub/session.py` L248), so the 30 s cap is never reached.
