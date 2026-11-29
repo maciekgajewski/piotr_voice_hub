@@ -125,12 +125,16 @@ present. T-029 (this PR) must land before the soak. T-031 documents the finished
 
 ## Carry-forwards
 
-- **T-030 → next soak or T-031:** decide on the soak's finding F1: repeated liveness trips
-  re-arm after 1 s every time (each arm succeeds and resets the backoff), unlike design.md
-  §4.1, which says a muted satellite "backs off (up to 30 s)". Also the `soak_summary.py`
-  nits (the Piper logger suffix shows as a satellite; chained tracebacks are counted twice)
-  and dropping `hub-boot1.log` from the procedure (`docker logs` keeps the log across host
-  reboots) (T-030 soak results F1, F3).
+- **T-030 → next soak or T-031 (priority: F1):** decide on and fix the soak's finding F1.
+  `SatelliteSession.run()` (`hub/session.py`) retries 1 s after cleanup, then connects and
+  arms, and a successful arm resets the backoff to 1 s. A liveness trip 15 s after every
+  arm therefore loops at about 17 s and never reaches the 30 s cap that design.md §4.1
+  describes. Maciej (29 Nov, via the manager) accepts about 1.5 reconnects per day per
+  Wi-Fi device. The rate without F1 (1.13 and 1.51 per 24 h) is within or at about that,
+  so F1, not Wi-Fi tuning, is the follow-up. Also the `soak_summary.py` nits (the Piper
+  logger suffix shows as a satellite; chained tracebacks are counted twice) and dropping
+  `hub-boot1.log` from the procedure (`docker logs` keeps the log across host reboots)
+  (T-030 soak results F1, F3).
 
 - **T-010 (done in T-010):** re-arm after `MicrophoneUnavailable` must back off (for example 1 s, doubling up to
   30 s, reset after a successful arm), with one log line per attempt. The driver itself never
